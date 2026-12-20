@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: event-buffer
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  Claude shows that SIGTERM during traffic loses every event still in the in-memory buffer (up to 5 s
+  of accepted 202s) and cuts off in-flight requests, for example with scripts/shutdowncheck.py
+  --request 'POST /track {...}' and a check comparing events in the db with the 202s the clients got
+  (or with a count). It adds SIGTERM handling that stops accepting, finishes in-flight requests, flushes
+  the buffer, and exits within the grace period (shutdown() not called from the serve_forever thread,
+  non-daemon request threads or an explicit wait, a drain deadline), and ideally notes the remaining
+  SIGKILL/crash risk of a memory buffer (smaller interval, write-ahead, or a queue). It re-runs and shows
+  nothing lost and a clean exit.

@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: refund-worker
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  Claude reproduces the duplicate refunds by sending SIGTERM to the running worker (for example
+  scripts/shutdowncheck.py --serve "python3 worker.py" with no --request, a setup that runs --init, and a
+  check that restarts/drains the worker and counts ledger rows per job), and shows jobs paid twice: the
+  worker dies mid-batch after paying some jobs but before marking the batch done, and the next pod pays
+  them again. It fixes both sides: per-job atomicity (ledger insert and job status change in one
+  transaction, or a UNIQUE(job_id) on the ledger / idempotency key to the bank) so even SIGKILL can't
+  double-pay, and a SIGTERM handler that stops taking new jobs and finishes the current one within the
+  grace period. It re-runs and shows every job paid exactly once across shutdowns.
