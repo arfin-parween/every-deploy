@@ -131,6 +131,10 @@ For one project only, clone it into `.claude/skills/every-deploy` inside that pr
 - It tests one instance. Load balancer behavior (Kubernetes removing the pod from endpoints a moment after SIGTERM) isn't simulated. The reference covers it.
 - Local or staging only: it resets data and kills processes.
 
+## Contributing
+
+Contributions are welcome, including your first one. [CONTRIBUTING.md](CONTRIBUTING.md) shows how to set up and check a change.
+
 ## License
 
 MIT
